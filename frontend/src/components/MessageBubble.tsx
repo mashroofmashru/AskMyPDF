@@ -15,25 +15,27 @@ export function MessageBubble({ message, onCite }: Props) {
   if (message.role === "user") {
     return (
       <div className="flex justify-end">
-        <div className="max-w-[85%] rounded-2xl rounded-br-sm bg-indigo-600 px-4 py-2 text-white">{message.content}</div>
+        <div className="max-w-[80%] rounded-xl rounded-br-sm bg-ink px-4 py-2.5 text-sm leading-relaxed text-white">
+          {message.content}
+        </div>
       </div>
     );
   }
 
   return (
     <div className="flex justify-start">
-      <div className="max-w-[90%] rounded-2xl rounded-bl-sm border border-slate-200 bg-white px-4 py-3 text-slate-800 shadow-sm">
+      <div className="max-w-[90%] rounded-xl rounded-bl-sm border border-line bg-white px-4 py-3 text-sm leading-relaxed text-ink">
         {message.error ? (
           <p className="text-red-700">{message.error}</p>
         ) : message.content ? (
-          <div className="prose prose-sm max-w-none prose-p:my-2 prose-ul:my-2">
+          <div className="prose prose-sm prose-neutral max-w-none prose-p:my-2 prose-ul:my-2 prose-li:my-0.5">
             <ReactMarkdown
               components={{
                 a: ({ href, children }) => {
                   const match = href?.match(/^#cite-(\d+)$/);
                   if (!match) {
                     return (
-                      <a href={href} target="_blank" rel="noreferrer" className="text-indigo-700 underline">
+                      <a href={href} target="_blank" rel="noreferrer" className="text-accent underline underline-offset-2">
                         {children}
                       </a>
                     );
@@ -43,7 +45,7 @@ export function MessageBubble({ message, onCite }: Props) {
                     <button
                       type="button"
                       onClick={() => onCite(page)}
-                      className="mx-0.5 inline-flex items-center rounded-md bg-indigo-50 px-1.5 py-0.5 text-xs font-medium text-indigo-700 ring-1 ring-indigo-200 hover:bg-indigo-100"
+                      className="mx-0.5 inline-flex items-center rounded-md bg-accent-soft px-1.5 py-px font-mono text-[11px] font-medium text-accent ring-1 ring-accent/20 transition hover:bg-indigo-100"
                       title={`Show page ${page} in the PDF`}
                     >
                       p. {page}
@@ -56,9 +58,9 @@ export function MessageBubble({ message, onCite }: Props) {
             </ReactMarkdown>
           </div>
         ) : (
-          <p className="text-slate-400">Thinking…</p>
+          <p className="text-ink-subtle">Thinking…</p>
         )}
-        {message.streaming && message.content && <span className="ml-0.5 animate-pulse text-indigo-500">▍</span>}
+        {message.streaming && message.content && <span className="ml-0.5 animate-pulse text-accent">▍</span>}
       </div>
     </div>
   );

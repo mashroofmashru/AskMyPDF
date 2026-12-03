@@ -50,7 +50,7 @@ export function PdfViewer({ url, highlight, onClearHighlight }: Props) {
       return ({ str }: { str: string }) => {
         const item = normalizeForMatch(str);
         const matches = item.length >= MIN_MATCH_CHARS && passageNeedle.includes(item);
-        return matches ? `<mark class="rounded bg-yellow-200 px-0.5">${escapeHtml(str)}</mark>` : escapeHtml(str);
+        return matches ? `<mark class="rounded-sm bg-amber-200/80 px-0.5">${escapeHtml(str)}</mark>` : escapeHtml(str);
       };
     },
     [highlight, passageNeedle],
@@ -59,34 +59,35 @@ export function PdfViewer({ url, highlight, onClearHighlight }: Props) {
   return (
     <div className="flex h-full min-h-0 flex-col">
       {highlight && (
-        <div className="border-b border-amber-200 bg-amber-50 px-4 py-3 text-sm text-slate-700">
-          <div className="mb-1 flex items-center justify-between">
-            <span className="font-semibold text-amber-800">Source · p. {highlight.page}</span>
-            <button onClick={onClearHighlight} className="text-slate-500 hover:text-slate-800" aria-label="Close source">
+        <div className="border-b border-line bg-accent-soft px-5 py-3 text-sm text-ink">
+          <div className="mb-1.5 flex items-center justify-between">
+            <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-accent">Source · p. {highlight.page}</span>
+            <button onClick={onClearHighlight} className="text-ink-subtle hover:text-ink" aria-label="Close source">
               ✕
             </button>
           </div>
           {highlight.text ? (
             <p className="line-clamp-4 whitespace-pre-line">{highlight.text}</p>
           ) : (
-            <p className="text-slate-500">Showing the cited page.</p>
+            <p className="text-ink-subtle">Showing the cited page.</p>
           )}
         </div>
       )}
 
-      <div ref={containerRef} className="min-h-0 flex-1 overflow-y-auto bg-slate-200 p-4">
+      <div ref={containerRef} className="min-h-0 flex-1 overflow-y-auto bg-neutral-100 px-4 py-5">
         <Document
           file={url}
           onLoadSuccess={({ numPages: count }) => setNumPages(count)}
-          loading={<p className="p-6 text-center text-slate-600">Loading PDF…</p>}
+          loading={<p className="p-6 text-center text-ink-subtle">Loading PDF…</p>}
           error={<p className="p-6 text-center text-red-700">The PDF could not be displayed.</p>}
         >
           {Array.from({ length: numPages }, (_, index) => index + 1).map((page) => (
-            <div id={`pdf-page-${page}`} key={page} className="mb-4 flex justify-center">
+            <div id={`pdf-page-${page}`} key={page} className="mb-5 flex justify-center">
               <Page
                 key={highlight?.page === page ? `hl-${highlight.nonce}` : `pg-${page}`}
                 pageNumber={page}
                 width={width}
+                className="overflow-hidden rounded-sm shadow-[0_1px_2px_rgba(0,0,0,0.06),0_4px_16px_rgba(0,0,0,0.06)]"
                 customTextRenderer={makeRenderer(page)}
               />
             </div>

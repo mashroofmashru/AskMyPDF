@@ -126,7 +126,7 @@ export default function App() {
 
       {isReady ? (
         <main className="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-2">
-          <section className="h-[50vh] min-h-0 border-slate-200 lg:h-auto lg:border-r">
+          <section className="h-[50vh] min-h-0 border-line lg:h-auto lg:border-r">
             <PdfViewer url={pdfUrl(documentId)} highlight={highlight} onClearHighlight={() => setHighlight(null)} />
           </section>
           <section className="h-[50vh] min-h-0 lg:h-auto">

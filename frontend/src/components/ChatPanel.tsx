@@ -93,25 +93,25 @@ export function ChatPanel({ documentId, summary, starters, onCite }: Props) {
   }
 
   return (
-    <div className="flex h-full min-h-0 flex-col bg-slate-50">
-      <div ref={scrollRef} className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4">
+    <div className="flex h-full min-h-0 flex-col bg-canvas">
+      <div ref={scrollRef} className="min-h-0 flex-1 space-y-5 overflow-y-auto px-5 py-5">
         {summary && messages.length === 0 && (
-          <div className="rounded-xl border border-slate-200 bg-white p-4 text-sm text-slate-700">
-            <p className="mb-1 font-semibold text-slate-900">About this document</p>
+          <div className="rounded-xl border border-line bg-white p-5 text-sm leading-relaxed text-ink-muted">
+            <p className="mb-2 font-mono text-[11px] uppercase tracking-[0.14em] text-ink-subtle">About this document</p>
             <p>{summary}</p>
           </div>
         )}
 
         {messages.length === 0 && (
           <div className="space-y-2">
-            <p className="text-sm font-medium text-slate-600">Try asking</p>
+            <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-ink-subtle">Try asking</p>
             <div className="flex flex-wrap gap-2">
               {suggestions.map((question) => (
                 <button
                   key={question}
                   onClick={() => void ask(question)}
                   disabled={busy}
-                  className="rounded-full border border-slate-300 bg-white px-3 py-1.5 text-left text-sm text-slate-700 hover:border-indigo-400 hover:text-indigo-700 disabled:opacity-50"
+                  className="rounded-lg border border-line bg-white px-3 py-2 text-left text-sm text-ink-muted transition hover:border-neutral-300 hover:text-ink disabled:opacity-50"
                 >
                   {question}
                 </button>
@@ -126,7 +126,7 @@ export function ChatPanel({ documentId, summary, starters, onCite }: Props) {
       </div>
 
       <form
-        className="flex gap-2 border-t border-slate-200 bg-white p-3"
+        className="flex items-end gap-2 border-t border-line bg-white p-3"
         onSubmit={(event) => {
           event.preventDefault();
           void ask(input);
@@ -144,13 +144,13 @@ export function ChatPanel({ documentId, summary, starters, onCite }: Props) {
           rows={1}
           maxLength={2000}
           placeholder="Ask a question about this document…"
-          className="max-h-32 min-h-[2.5rem] flex-1 resize-none rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+          className="max-h-32 min-h-[2.75rem] flex-1 resize-none rounded-lg border border-line bg-white px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
           aria-label="Your question"
         />
         <button
           type="submit"
           disabled={busy || !input.trim()}
-          className="rounded-xl bg-indigo-600 px-4 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-40"
+          className="h-[2.75rem] rounded-lg bg-ink px-4 text-sm font-medium text-white transition hover:bg-neutral-800 disabled:opacity-40"
         >
           {busy ? "…" : "Ask"}
         </button>
