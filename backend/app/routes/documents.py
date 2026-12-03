@@ -8,12 +8,14 @@ import re
 import time
 import uuid
 
-from fastapi import APIRouter, Depends, File, HTTPException, Request, Response, UploadFile
+from fastapi import APIRouter, BackgroundTasks, Depends, File, HTTPException, Request, Response, UploadFile
 from fastapi.responses import FileResponse
 
 from app.deps import get_services, validate_document_id
 from app.models import DocumentStatus, UploadResponse
+from app.services.cleanup import delete_document
 from app.services.container import Services
+from app.services.indexer import index_document
 
 logger = logging.getLogger(__name__)
 
@@ -37,6 +39,7 @@ def safe_display_name(raw: str | None) -> str:
 @router.post("/upload", status_code=202, response_model=UploadResponse)
 async def upload_pdf(
     request: Request,
+    background: BackgroundTasks,
     file: UploadFile = File(...),
     services: Services = Depends(get_services),
 ) -> UploadResponse:
@@ -97,6 +100,7 @@ async def upload_pdf(
             "error_message": None,
         }
     )
+    background.add_task(index_document, doc_id, services)
     return UploadResponse(document_id=doc_id, status="processing")
 
 
@@ -133,10 +137,9 @@ def get_file(document_id: str, services: Services = Depends(get_services)) -> Fi
 
 @router.delete("/documents/{document_id}", status_code=204)
 def remove_document(document_id: str, services: Services = Depends(get_services)) -> Response:
-    """Delete the stored PDF and its registry entry."""
+    """Delete the PDF, its vectors and its registry entry."""
     doc_id = validate_document_id(document_id)
     if services.registry.get(doc_id) is None:
         raise HTTPException(status_code=404, detail="Document not found")
-    (services.settings.pdf_dir / f"{doc_id}.pdf").unlink(missing_ok=True)
-    services.registry.delete(doc_id)
+    delete_document(services, doc_id)
     return Response(status_code=204)

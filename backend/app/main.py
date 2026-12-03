@@ -10,11 +10,18 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import Settings, get_settings
 from app.routes import documents
+from app.services.chunker import Tokenizer
 from app.services.container import build_services
+from app.services.embeddings import Embedder
 
 
-def create_app(settings: Settings | None = None) -> FastAPI:
-    """Build the FastAPI app with services, CORS, routes and the health endpoint."""
+def create_app(
+    settings: Settings | None = None,
+    *,
+    embedder: Embedder | None = None,
+    tokenizer: Tokenizer | None = None,
+) -> FastAPI:
+    """Build the FastAPI app. Tests pass fakes for ``embedder`` and ``tokenizer``."""
     settings = settings or get_settings()
 
     app = FastAPI(
@@ -22,7 +29,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         version="1.0.0",
         description="Upload a PDF, then ask questions. Answers cite page numbers.",
     )
-    app.state.services = build_services(settings)
+    app.state.services = build_services(settings, embedder=embedder, tokenizer=tokenizer)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origin_list,
