@@ -11,6 +11,7 @@ from app.errors import APIFailureError, DocumentError, ScannedPDFError
 from app.services.chunker import chunk_pages
 from app.services.container import Services
 from app.services.pdf_parser import extract_pages
+from app.services.summary import make_summary
 
 logger = logging.getLogger(__name__)
 
@@ -53,11 +54,16 @@ async def index_document(doc_id: str, services: Services) -> None:
         registry.update(doc_id, stage="Storing vectors", progress=0.92)
         await run_in_threadpool(services.store.replace_chunks, doc_id, chunks, embeddings)
 
+        registry.update(doc_id, stage="Summarising", progress=0.95)
+        summary, starters = await make_summary(services.llm, pages)
+
         registry.update(
             doc_id,
             status="ready",
             stage="Ready",
             progress=1.0,
+            summary=summary,
+            starter_questions=starters,
             error_code=None,
             error_message=None,
         )

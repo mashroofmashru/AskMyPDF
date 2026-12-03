@@ -71,6 +71,8 @@ def test_answer_streams_sources_tokens_and_citation_map(client, sample_pdf_bytes
 
 def test_follow_up_question_is_rewritten_with_history(client, sample_pdf_bytes):
     doc_id = _upload_ready(client, sample_pdf_bytes)
+    llm = client.app.state.services.llm
+    rewrites_before = sum(1 for call in llm.complete_calls if call.startswith("Rewrite"))
     body = {
         "document_id": doc_id,
         "question": "And what about shipping?",
@@ -83,7 +85,8 @@ def test_follow_up_question_is_rewritten_with_history(client, sample_pdf_bytes):
     events = _parse_sse(client.post("/chat", json=body).text)
 
     assert events[0][1]["standalone_question"] == "And what about shipping?"
-    assert len(client.app.state.services.llm.complete_calls) == 1
+    rewrites_after = sum(1 for call in llm.complete_calls if call.startswith("Rewrite"))
+    assert rewrites_after - rewrites_before == 1
 
 
 def test_first_question_skips_the_rewrite_call(client, sample_pdf_bytes):
