@@ -39,8 +39,8 @@ export function UploadDropzone({ onFile, disabled = false }: Props) {
         pick(event.dataTransfer.files);
       }}
       className={[
-        "flex w-full cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed px-8 py-14 text-center transition",
-        dragging ? "border-indigo-500 bg-indigo-50" : "border-slate-300 bg-white hover:border-indigo-400",
+        "flex w-full cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed px-8 py-12 text-center transition",
+        dragging ? "border-accent bg-accent-soft" : "border-neutral-300 bg-white hover:border-neutral-400",
         disabled ? "cursor-not-allowed opacity-60" : "",
       ].join(" ")}
     >
@@ -54,8 +54,8 @@ export function UploadDropzone({ onFile, disabled = false }: Props) {
           event.target.value = "";
         }}
       />
-      <p className="text-lg font-semibold text-slate-800">Drop a PDF here, or click to choose</p>
-      <p className="mt-2 text-sm text-slate-500">Up to 50 MB. Text-based or scanned PDFs both work.</p>
+      <p className="text-base font-semibold tracking-tight text-ink">Drop a PDF here, or click to choose</p>
+      <p className="mt-1.5 text-sm text-ink-subtle">Up to 50 MB. Text-based or scanned PDFs both work.</p>
     </div>
   );
 }
