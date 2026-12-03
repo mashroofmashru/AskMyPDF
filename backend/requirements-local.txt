@@ -1,0 +1,5 @@
+# Optional: local sentence-transformers embeddings (EMBEDDING_PROVIDER=local).
+# Pulls in PyTorch, so the image is much larger. Install with:
+#   pip install -r requirements-local.txt
+-r requirements.txt
+sentence-transformers>=3.0
