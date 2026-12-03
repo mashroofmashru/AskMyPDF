@@ -5,7 +5,7 @@ import time
 from app.config import Settings
 from app.main import create_app
 from app.services.chunker import WordTokenizer
-from tests.fakes import FailingEmbedder, FakeEmbedder
+from tests.fakes import FailingEmbedder, FakeEmbedder, FakeLLM
 
 
 def _wait_until_done(client, doc_id: str, timeout: float = 15.0) -> dict:
@@ -67,7 +67,7 @@ def test_embedding_outage_reports_api_failure(tmp_path, sample_pdf_bytes):
     from fastapi.testclient import TestClient
 
     settings = Settings(data_dir=tmp_path / "data", trust_proxy=False)
-    app = create_app(settings, embedder=FailingEmbedder(), tokenizer=WordTokenizer())
+    app = create_app(settings, embedder=FailingEmbedder(), llm=FakeLLM(), tokenizer=WordTokenizer())
     with TestClient(app) as client:
         doc_id = client.post(
             "/upload", files={"file": ("a.pdf", sample_pdf_bytes, "application/pdf")}

@@ -1,11 +1,13 @@
-"""Retrieval: top-N similarity search for a document, then MMR down to top-k."""
+"""Retrieval: query rewriting, top-N similarity search for a document, then MMR down to top-k."""
 
 from __future__ import annotations
 
 import math
-from typing import Sequence
+from typing import Mapping, Sequence
 
 from app.services.embeddings import Embedder
+from app.services.llm import LLM
+from app.services.prompts import REWRITE_SYSTEM_PROMPT, format_history, recent_history
 from app.services.vector_store import RetrievedChunk, VectorStore
 
 
@@ -42,6 +44,16 @@ def mmr_select(
         selected.append(best_index)
         remaining.remove(best_index)
     return selected
+
+
+async def standalone_question(llm: LLM, question: str, history: Sequence[Mapping[str, str]]) -> str:
+    """Rewrite a follow-up into a self-contained query. Returns the question unchanged when there is no history."""
+    recent = recent_history(history)
+    if not recent:
+        return question
+    prompt = f"CHAT HISTORY:\n{format_history(recent)}\n\nLATEST QUESTION: {question}"
+    rewritten = (await llm.complete(REWRITE_SYSTEM_PROMPT, prompt)).strip().strip('"').strip()
+    return rewritten or question
 
 
 class Retriever:

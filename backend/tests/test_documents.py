@@ -7,7 +7,7 @@ import pytest
 from app.config import Settings
 from app.main import create_app
 from app.services.chunker import WordTokenizer
-from tests.fakes import FakeEmbedder
+from tests.fakes import FakeEmbedder, FakeLLM
 
 
 def _upload(client, content: bytes, filename: str = "report.pdf"):
@@ -77,7 +77,7 @@ def test_oversized_upload_is_rejected_by_content_length(tmp_path):
     from fastapi.testclient import TestClient
 
     small = Settings(data_dir=tmp_path / "data", max_upload_mb=1, trust_proxy=False)
-    app = create_app(small, embedder=FakeEmbedder(), tokenizer=WordTokenizer())
+    app = create_app(small, embedder=FakeEmbedder(), llm=FakeLLM(), tokenizer=WordTokenizer())
     with TestClient(app) as client:
         oversized = b"%PDF-1.4\n" + b"0" * (3 * 1024 * 1024)
         assert _upload(client, oversized).status_code == 413

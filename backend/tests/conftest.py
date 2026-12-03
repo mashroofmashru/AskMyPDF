@@ -9,7 +9,7 @@ from fastapi.testclient import TestClient
 from app.config import Settings
 from app.main import create_app
 from app.services.chunker import WordTokenizer
-from tests.fakes import FakeEmbedder
+from tests.fakes import FakeEmbedder, FakeLLM
 
 
 @pytest.fixture
@@ -19,7 +19,7 @@ def settings(tmp_path) -> Settings:
 
 @pytest.fixture
 def client(settings) -> TestClient:
-    app = create_app(settings, embedder=FakeEmbedder(), tokenizer=WordTokenizer())
+    app = create_app(settings, embedder=FakeEmbedder(), llm=FakeLLM(), tokenizer=WordTokenizer())
     with TestClient(app) as test_client:
         yield test_client
 
