@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
-import { ApiError, deleteDocument, getStatus, MAX_UPLOAD_BYTES, uploadPdf } from "./lib/api";
+import { ApiError, deleteDocument, getStatus, MAX_UPLOAD_BYTES, pdfUrl, uploadPdf } from "./lib/api";
 import { messageForErrorCode } from "./lib/messages";
+import { ChatPanel } from "./components/ChatPanel";
+import { PdfViewer } from "./components/PdfViewer";
 import { ProgressBar } from "./components/ProgressBar";
 import { UploadDropzone } from "./components/UploadDropzone";
-import type { DocumentStatus } from "./types";
+import type { DocumentStatus, Highlight, Source } from "./types";
 
 type Phase = "empty" | "uploading" | "indexing" | "ready" | "error";
 
@@ -15,6 +17,7 @@ export default function App() {
   const [status, setStatus] = useState<DocumentStatus | null>(null);
   const [uploadProgress, setUploadProgress] = useState(0);
   const [errorText, setErrorText] = useState<string | null>(null);
+  const [highlight, setHighlight] = useState<Highlight | null>(null);
 
   // Poll indexing progress until the document is ready or has failed.
   useEffect(() => {
@@ -67,6 +70,7 @@ export default function App() {
       const response = await uploadPdf(file, setUploadProgress);
       setDocumentId(response.document_id);
       setStatus(null);
+      setHighlight(null);
       setPhase("indexing");
     } catch (error) {
       setErrorText(error instanceof ApiError ? error.message : "Upload failed. Please try again.");
@@ -78,6 +82,7 @@ export default function App() {
     const previous = documentId;
     setDocumentId(null);
     setStatus(null);
+    setHighlight(null);
     setErrorText(null);
     setPhase("empty");
     if (previous) {
@@ -85,12 +90,18 @@ export default function App() {
     }
   }
 
+  function handleCite(page: number, source: Source | undefined) {
+    setHighlight({ page, text: source?.text ?? "", nonce: Date.now() });
+  }
+
+  const isReady = phase === "ready" && documentId !== null && status !== null;
+
   return (
     <div className="flex h-full flex-col bg-slate-100 text-slate-900">
       <header className="flex items-center justify-between border-b border-slate-200 bg-white px-5 py-3">
         <div>
           <h1 className="text-lg font-bold">Chat with your PDF</h1>
-          {status && phase === "ready" && <p className="text-xs text-slate-500">{status.filename}</p>}
+          {isReady && <p className="text-xs text-slate-500">{status.filename}</p>}
         </div>
         {phase !== "empty" && phase !== "uploading" && (
           <button
@@ -102,36 +113,45 @@ export default function App() {
         )}
       </header>
 
-      <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center gap-6 px-6">
-        {phase === "uploading" && (
-          <div className="rounded-2xl bg-white p-6 shadow-sm">
-            <ProgressBar value={uploadProgress} label="Uploading" />
-          </div>
-        )}
+      {isReady ? (
+        <main className="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-2">
+          <section className="h-[50vh] min-h-0 border-slate-200 lg:h-auto lg:border-r">
+            <PdfViewer url={pdfUrl(documentId)} highlight={highlight} onClearHighlight={() => setHighlight(null)} />
+          </section>
+          <section className="h-[50vh] min-h-0 lg:h-auto">
+            <ChatPanel
+              documentId={documentId}
+              summary={status.summary}
+              starters={status.starter_questions}
+              onCite={handleCite}
+            />
+          </section>
+        </main>
+      ) : (
+        <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center gap-6 px-6">
+          {phase === "uploading" && (
+            <div className="rounded-2xl bg-white p-6 shadow-sm">
+              <ProgressBar value={uploadProgress} label="Uploading" />
+            </div>
+          )}
 
-        {phase === "indexing" && (
-          <div className="rounded-2xl bg-white p-6 shadow-sm">
-            <p className="mb-3 font-semibold">Indexing {status?.filename ?? "your PDF"}…</p>
-            <ProgressBar value={status?.progress ?? 0} label={status?.stage ?? "Starting"} />
-            {status?.page_count != null && <p className="mt-2 text-sm text-slate-500">{status.page_count} pages found</p>}
-          </div>
-        )}
+          {phase === "indexing" && (
+            <div className="rounded-2xl bg-white p-6 shadow-sm">
+              <p className="mb-3 font-semibold">Indexing {status?.filename ?? "your PDF"}…</p>
+              <ProgressBar value={status?.progress ?? 0} label={status?.stage ?? "Starting"} />
+              {status?.page_count != null && <p className="mt-2 text-sm text-slate-500">{status.page_count} pages found</p>}
+            </div>
+          )}
 
-        {phase === "ready" && status && (
-          <div className="rounded-2xl bg-white p-6 shadow-sm">
-            <p className="font-semibold">{status.filename} is ready</p>
-            <p className="mt-1 text-sm text-slate-500">{status.page_count} pages indexed. The viewer and chat arrive in the next feature.</p>
-          </div>
-        )}
+          {(phase === "empty" || phase === "error") && <UploadDropzone onFile={(file) => void handleFile(file)} />}
 
-        {(phase === "empty" || phase === "error") && <UploadDropzone onFile={(file) => void handleFile(file)} />}
-
-        {phase === "error" && errorText && (
-          <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
-            {errorText}
-          </div>
-        )}
-      </main>
+          {phase === "error" && errorText && (
+            <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
+              {errorText}
+            </div>
+          )}
+        </main>
+      )}
     </div>
   );
 }
