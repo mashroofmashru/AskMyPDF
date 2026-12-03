@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { ApiError, deleteDocument, getStatus, MAX_UPLOAD_BYTES, pdfUrl, uploadPdf } from "./lib/api";
 import { messageForErrorCode } from "./lib/messages";
 import { ChatPanel } from "./components/ChatPanel";
+import { Landing } from "./components/Landing";
 import { PdfViewer } from "./components/PdfViewer";
 import { ProgressBar } from "./components/ProgressBar";
 import { UploadDropzone } from "./components/UploadDropzone";
@@ -18,6 +19,7 @@ export default function App() {
   const [uploadProgress, setUploadProgress] = useState(0);
   const [errorText, setErrorText] = useState<string | null>(null);
   const [highlight, setHighlight] = useState<Highlight | null>(null);
+  const [showLanding, setShowLanding] = useState(true);
 
   // Poll indexing progress until the document is ready or has failed.
   useEffect(() => {
@@ -96,12 +98,21 @@ export default function App() {
 
   const isReady = phase === "ready" && documentId !== null && status !== null;
 
+  if (showLanding) {
+    return <Landing onStart={() => setShowLanding(false)} />;
+  }
+
   return (
     <div className="flex h-full flex-col bg-slate-100 text-slate-900">
       <header className="flex items-center justify-between border-b border-slate-200 bg-white px-5 py-3">
-        <div>
-          <h1 className="text-lg font-bold">Chat with your PDF</h1>
-          {isReady && <p className="text-xs text-slate-500">{status.filename}</p>}
+        <div className="flex items-center gap-4">
+          <button onClick={() => setShowLanding(true)} className="text-sm text-slate-500 hover:text-slate-800">
+            ← Home
+          </button>
+          <div>
+            <h1 className="text-lg font-bold">Chat with your PDF</h1>
+            {isReady && <p className="text-xs text-slate-500">{status.filename}</p>}
+          </div>
         </div>
         {phase !== "empty" && phase !== "uploading" && (
           <button
