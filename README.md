@@ -1,4 +1,4 @@
-# Chat with your PDF
+# AskMyPDF
 
 Upload a PDF and ask questions about it. Answers stream in as they are generated, cite page numbers such as `[p. 4]`, and each citation opens the PDF at that page with the source passage highlighted.
 

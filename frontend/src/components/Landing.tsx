@@ -31,7 +31,7 @@ export function Landing({ onStart }: Props) {
   return (
     <div className="min-h-full bg-gradient-to-b from-indigo-50 via-white to-white text-slate-900">
       <header className="mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
-        <span className="text-lg font-bold tracking-tight">Chat with your PDF</span>
+        <span className="text-lg font-bold tracking-tight">AskMyPDF</span>
         <button
           onClick={onStart}
           className="rounded-lg px-3 py-1.5 text-sm font-medium text-indigo-700 hover:bg-indigo-50"
@@ -108,7 +108,7 @@ export function Landing({ onStart }: Props) {
       </section>
 
       <footer className="border-t border-slate-200 px-6 py-6 text-center text-sm text-slate-500">
-        Chat with your PDF. Answers come from the uploaded document only.
+        AskMyPDF. Answers come from the uploaded document only.
       </footer>
     </div>
   );

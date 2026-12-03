@@ -110,7 +110,7 @@ export default function App() {
             ← Home
           </button>
           <div>
-            <h1 className="text-lg font-bold">Chat with your PDF</h1>
+            <h1 className="text-lg font-bold">AskMyPDF</h1>
             {isReady && <p className="text-xs text-slate-500">{status.filename}</p>}
           </div>
         </div>

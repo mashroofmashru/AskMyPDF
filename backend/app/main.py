@@ -41,7 +41,7 @@ def create_app(
             sweeper.cancel()
 
     app = FastAPI(
-        title="Chat with your PDF",
+        title="AskMyPDF",
         version="1.0.0",
         description="Upload a PDF, then ask questions. Answers cite page numbers.",
         lifespan=lifespan,
